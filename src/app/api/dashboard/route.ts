@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { requirePermission } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { toErrorResponse } from "@/lib/errors/app-error";
+import {
+  computeDashboardMetrics,
+  type DashboardCaseRow,
+  type DashboardDecisionRow,
+} from "@/modules/dashboard/dashboard-metrics";
 
 export async function GET() {
   try {
@@ -13,33 +18,23 @@ export async function GET() {
         .from("cases")
         .select("id, case_reference, customer_reference, category, status, created_at")
         .order("created_at", { ascending: false })
-        .limit(50),
+        .limit(1000),
       supabase
         .from("decisions")
         .select("id, case_id, outcome, reason_code, created_at")
         .order("created_at", { ascending: false })
-        .limit(100),
+        .limit(2000),
     ]);
 
-    const caseList = cases ?? [];
-    const decisionList = decisions ?? [];
-
-    const counts = {
-      total_cases: caseList.length,
-      approve: decisionList.filter((d) => d.outcome === "approve").length,
-      reject: decisionList.filter((d) => d.outcome === "reject").length,
-      request_info: decisionList.filter((d) => d.outcome === "request_info").length,
-      escalate: decisionList.filter((d) => d.outcome === "escalate").length,
-      pending_reviews: caseList.filter(
-        (c) => c.status === "needs_review" || c.status === "new",
-      ).length,
-    };
+    const metrics = computeDashboardMetrics(
+      (cases ?? []) as DashboardCaseRow[],
+      (decisions ?? []) as DashboardDecisionRow[],
+      8,
+    );
 
     return NextResponse.json({
       success: true,
-      counts,
-      recent_cases: caseList.slice(0, 8),
-      recent_decisions: decisionList.slice(0, 8),
+      ...metrics,
     });
   } catch (err) {
     const res = toErrorResponse(err);

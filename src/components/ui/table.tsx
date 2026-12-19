@@ -42,7 +42,7 @@ export function TableHead({
   return (
     <th
       className={cn(
-        "h-10 px-3 text-left align-middle text-xs font-semibold uppercase tracking-wider text-slate-500",
+        "h-10 px-3 text-left align-middle text-xs font-semibold uppercase tracking-wider text-slate-600",
         className,
       )}
       {...props}

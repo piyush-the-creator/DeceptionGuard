@@ -14,10 +14,20 @@ export async function GET(request: Request) {
     const limit = Math.min(Number(searchParams.get("limit") ?? 50) || 50, 100);
     const offset = Math.max(Number(searchParams.get("offset") ?? 0) || 0, 0);
 
-    const status = rawStatus ? CaseStatusSchema.parse(rawStatus) : undefined;
-    const cases = await listCases({ status, search, limit, offset });
+    const statusParsed = rawStatus ? CaseStatusSchema.safeParse(rawStatus) : null;
+    if (statusParsed && !statusParsed.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: { code: "VALIDATION_ERROR", message: "Invalid case status filter." },
+        },
+        { status: 400 },
+      );
+    }
+    const status = statusParsed?.success ? statusParsed.data : undefined;
+    const { cases, total } = await listCases({ status, search, limit, offset });
 
-    return NextResponse.json({ success: true, cases });
+    return NextResponse.json({ success: true, cases, total });
   } catch (err) {
     const res = toErrorResponse(err);
     return NextResponse.json(res.body, { status: res.status });

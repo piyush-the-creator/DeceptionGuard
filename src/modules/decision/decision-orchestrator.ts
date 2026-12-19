@@ -11,6 +11,7 @@ import {
 import type {
   AuditEventType,
   CaseRecord,
+  CaseStatus,
   DecisionResult,
   EvidenceRecord,
   ExceptionRecord,
@@ -30,6 +31,7 @@ export interface EvaluationDependencies {
     evidenceRecordIds: string[];
     inputSnapshot: Record<string, unknown>;
   }) => Promise<{ id: string }>;
+  updateCaseStatus?: (caseUuid: string, status: CaseStatus) => Promise<void>;
   appendAudit: (event: {
     case_id: string;
     decision_id?: string | null;
@@ -129,6 +131,22 @@ export async function orchestrateCaseEvaluation(
     exceptions,
   });
 
+  await deps.appendAudit({
+    case_id: caseRecord.id,
+    event_type: "policy_evaluated",
+    event_description: engineOutput.policy_evaluation
+      ? `Policy v${engineOutput.policy_evaluation.policy_version} evaluated: ${engineOutput.policy_evaluation.result}.`
+      : "Policy resolution checked.",
+    actor_id: actorId,
+  });
+
+  await deps.appendAudit({
+    case_id: caseRecord.id,
+    event_type: "exception_checked",
+    event_description: `Exception check status: ${engineOutput.exception_validation.status}.`,
+    actor_id: actorId,
+  });
+
   // Map selected evidence codes back to UUIDs for decision_evidence FK persistence
   const selectedUuidSet = new Set(
     evidenceRecords
@@ -136,7 +154,7 @@ export async function orchestrateCaseEvaluation(
       .map((e) => e.id),
   );
 
-  // 5. Persist Decision & Audit Event
+  // 5. Persist Decision, Update Case Status, & Record Audit Event
   const persisted = await deps.persistDecision({
     caseUuid: caseRecord.id,
     result: engineOutput.result,
@@ -149,6 +167,15 @@ export async function orchestrateCaseEvaluation(
       claim_count: extraction.claims.length,
     },
   });
+
+  const nextStatus: CaseStatus =
+    engineOutput.result.decision === "approve" || engineOutput.result.decision === "reject"
+      ? "completed"
+      : "needs_review";
+
+  if (deps.updateCaseStatus) {
+    await deps.updateCaseStatus(caseRecord.id, nextStatus);
+  }
 
   await deps.appendAudit({
     case_id: caseRecord.id,
@@ -173,7 +200,9 @@ export async function orchestrateCaseEvaluation(
 }
 
 export async function createDefaultEvaluationDependencies(): Promise<EvaluationDependencies> {
-  const { getCaseByIdOrRef } = await import("@/repositories/case.repository");
+  const { getCaseByIdOrRef, updateCaseStatusSystem } = await import(
+    "@/repositories/case.repository"
+  );
   const { getEvidenceByCodesOrIds } = await import("@/repositories/evidence.repository");
   const { listPolicies } = await import("@/repositories/policy.repository");
   const { listExceptions } = await import("@/repositories/exception.repository");
@@ -187,6 +216,7 @@ export async function createDefaultEvaluationDependencies(): Promise<EvaluationD
     loadExceptions: listExceptions,
     extractClaims: (message: string) => extractClaimsFromMessage(message),
     persistDecision,
+    updateCaseStatus: updateCaseStatusSystem,
     appendAudit: appendAuditEvent,
   };
 }

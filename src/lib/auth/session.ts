@@ -9,6 +9,7 @@ export interface AuthenticatedUser {
   email: string;
   full_name: string;
   role: UserRole;
+  provider: string;
 }
 
 /**
@@ -33,12 +34,17 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
     .single();
 
   const role = (profile?.role as UserRole | undefined) ?? "viewer";
+  const provider =
+    typeof user.app_metadata?.provider === "string"
+      ? user.app_metadata.provider
+      : "email";
 
   return {
     id: user.id,
     email: user.email ?? "",
     full_name: profile?.full_name ?? "",
     role,
+    provider,
   };
 }
 

@@ -10,6 +10,7 @@ export async function persistDecision(input: {
   policyId: string | null;
   evidenceRecordIds: string[];
   inputSnapshot: Record<string, unknown>;
+  engineVersion?: string;
 }): Promise<DecisionRecord> {
   const admin = createSupabaseAdminClient();
 
@@ -24,7 +25,7 @@ export async function persistDecision(input: {
       policy_version: input.result.policy_version,
       missing_fields: input.result.missing_fields,
       input_snapshot: input.inputSnapshot,
-      engine_version: "1.0.0",
+      engine_version: input.engineVersion ?? "1.0.0",
     })
     .select("*")
     .single();

@@ -2,15 +2,22 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+interface FetchState<T> {
+  url: string | null;
+  data: T | null;
+  error: string | null;
+}
+
 export function useFetchData<T>(url: string | null) {
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(Boolean(url));
-  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<FetchState<T>>({
+    url: null,
+    data: null,
+    error: null,
+  });
   const [tick, setTick] = useState(0);
 
   const reload = useCallback(() => {
-    setLoading(true);
-    setError(null);
+    setState((prev) => ({ ...prev, url: null, error: null }));
     setTick((t) => t + 1);
   }, []);
 
@@ -18,25 +25,31 @@ export function useFetchData<T>(url: string | null) {
     if (!url) return;
     let active = true;
 
-    fetch(url)
+    fetch(url, { cache: "no-store" })
       .then(async (res) => {
         const json = await res.json();
         if (!active) return;
         if (!res.ok) {
-          setError(json?.error?.message ?? "Failed to load data.");
+          setState({
+            url,
+            data: null,
+            error: json?.error?.message ?? "Failed to load data.",
+          });
           return;
         }
-        setError(null);
-        setData(json as T);
+        setState({
+          url,
+          data: json as T,
+          error: null,
+        });
       })
       .catch(() => {
         if (active) {
-          setError("Network error while loading data.");
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false);
+          setState({
+            url,
+            data: null,
+            error: "Network error while loading data.",
+          });
         }
       });
 
@@ -44,6 +57,10 @@ export function useFetchData<T>(url: string | null) {
       active = false;
     };
   }, [url, tick]);
+
+  const loading = Boolean(url) && state.url !== url;
+  const data = state.url === url ? state.data : null;
+  const error = state.url === url ? state.error : null;
 
   return { data, loading, error, reload };
 }

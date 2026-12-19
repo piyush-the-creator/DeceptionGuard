@@ -66,8 +66,8 @@ export default function SimulationsPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-950">Simulation Lab</h1>
-        <p className="text-sm text-slate-500">
-          Test hypothetical counterfactual changes in isolation without altering real case records.
+        <p className="text-sm text-slate-600">
+          Hypothetical what-if counterfactual testing on isolated snapshots — never modifies real cases (use Test Lab for saved regression benchmarks).
         </p>
       </div>
 

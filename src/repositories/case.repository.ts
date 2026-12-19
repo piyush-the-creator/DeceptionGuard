@@ -1,4 +1,5 @@
 import "server-only";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AppError } from "@/lib/errors/app-error";
 import type { CaseRecord, CaseStatus } from "@/types";
@@ -8,13 +9,16 @@ export async function listCases(filters?: {
   search?: string;
   limit?: number;
   offset?: number;
-}): Promise<CaseRecord[]> {
+}): Promise<{ cases: CaseRecord[]; total: number }> {
   const supabase = await createSupabaseServerClient();
+  const limit = filters?.limit ?? 50;
+  const offset = filters?.offset ?? 0;
+
   let query = supabase
     .from("cases")
-    .select("*")
+    .select("*", { count: "exact" })
     .order("created_at", { ascending: false })
-    .range(filters?.offset ?? 0, (filters?.offset ?? 0) + (filters?.limit ?? 50) - 1);
+    .range(offset, offset + limit - 1);
 
   if (filters?.status) {
     query = query.eq("status", filters.status);
@@ -25,11 +29,12 @@ export async function listCases(filters?: {
     );
   }
 
-  const { data, error } = await query;
+  const { data, count, error } = await query;
   if (error) {
     throw new AppError("DATABASE_ERROR", "Failed to load cases.", 500);
   }
-  return (data ?? []) as CaseRecord[];
+  const rows = (data ?? []) as CaseRecord[];
+  return { cases: rows, total: count ?? rows.length };
 }
 
 export async function getCaseByIdOrRef(idOrRef: string): Promise<CaseRecord | null> {
@@ -89,4 +94,12 @@ export async function updateCaseStatus(id: string, status: CaseStatus): Promise<
     throw new AppError("DATABASE_ERROR", "Failed to update case status.", 500);
   }
   return data as CaseRecord;
+}
+
+export async function updateCaseStatusSystem(id: string, status: CaseStatus): Promise<void> {
+  const admin = createSupabaseAdminClient();
+  const { error } = await admin.from("cases").update({ status }).eq("id", id);
+  if (error) {
+    throw new AppError("DATABASE_ERROR", "Failed to update case lifecycle status.", 500);
+  }
 }

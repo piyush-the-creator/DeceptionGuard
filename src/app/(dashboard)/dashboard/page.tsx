@@ -6,17 +6,24 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EmptyState, ErrorState, LoadingState } from "@/components/shared/states";
 import { DecisionBadge } from "@/components/shared/status-badge";
+import { DemoBadge, isDemoReference } from "@/components/shared/demo-badge";
 import { Button } from "@/components/ui/button";
+import { formatDate } from "@/lib/utils/dates";
 import type { DecisionOutcome } from "@/types";
 
 interface DashboardData {
   counts: {
     total_cases: number;
+    new_cases: number;
+    processing_cases: number;
+    pending_reviews: number;
+    completed_cases: number;
+    archived_cases: number;
     approve: number;
     reject: number;
     request_info: number;
     escalate: number;
-    pending_reviews: number;
+    decided_cases: number;
   };
   recent_cases: Array<{
     id: string;
@@ -29,6 +36,7 @@ interface DashboardData {
   recent_decisions: Array<{
     id: string;
     case_id: string;
+    case_reference?: string;
     outcome: DecisionOutcome;
     reason_code: string;
     created_at: string;
@@ -43,8 +51,7 @@ export default function DashboardPage() {
   if (!data) return null;
 
   const { counts } = data;
-  const totalDecisions =
-    counts.approve + counts.reject + counts.request_info + counts.escalate;
+  const totalDecisions = counts.decided_cases;
 
   const distribution: Array<{ label: string; count: number; color: string }> = [
     { label: "Approve", count: counts.approve, color: "bg-green-600" },
@@ -58,35 +65,55 @@ export default function DashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-950">Overview</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-600">
             Monitor case evaluations and deterministic decision activity.
           </p>
         </div>
         <Link href="/evaluate">
           <Button className="bg-blue-950 text-white hover:bg-blue-900">
-            Evaluate New Request
+            New Evaluation
           </Button>
         </Link>
       </div>
 
       {/* KPI Cards */}
+      {counts.total_cases === 0 ? (
+        <EmptyState
+          title="Welcome to DeceptionGuard"
+          description="No cases have been evaluated yet. Start your first evaluation to extract claims, verify evidence against policy, and generate an auditable decision."
+          action={
+            <Link href="/evaluate">
+              <Button className="bg-blue-950 text-white hover:bg-blue-900">
+                Run First Evaluation
+              </Button>
+            </Link>
+          }
+        />
+      ) : null}
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Total Cases</CardDescription>
             <CardTitle className="text-2xl">{counts.total_cases}</CardTitle>
+            <p className="text-xs text-slate-600">
+              {counts.completed_cases} completed · {counts.pending_reviews} needs review ·{" "}
+              {counts.new_cases} new
+            </p>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Approved Cases</CardDescription>
             <CardTitle className="text-2xl text-green-700">{counts.approve}</CardTitle>
+            <p className="text-xs text-slate-600">Latest decision per case</p>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Rejected Cases</CardDescription>
             <CardTitle className="text-2xl text-red-700">{counts.reject}</CardTitle>
+            <p className="text-xs text-slate-600">Latest decision per case</p>
           </CardHeader>
         </Card>
         <Card>
@@ -95,6 +122,7 @@ export default function DashboardPage() {
             <CardTitle className="text-2xl text-amber-700">
               {counts.pending_reviews}
             </CardTitle>
+            <p className="text-xs text-slate-600">Cases in Needs Review status</p>
           </CardHeader>
         </Card>
       </div>
@@ -104,7 +132,7 @@ export default function DashboardPage() {
         <CardHeader>
           <CardTitle>Decision Distribution</CardTitle>
           <CardDescription>
-            Breakdown of real evaluated decisions ({totalDecisions} total)
+            Latest evaluated decision per case ({totalDecisions} decided cases)
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -155,12 +183,15 @@ export default function DashboardPage() {
                   {data.recent_cases.map((c) => (
                     <TableRow key={c.id}>
                       <TableCell className="font-medium">
-                        <Link
-                          href={`/cases/${c.id}`}
-                          className="text-blue-950 hover:underline"
-                        >
-                          {c.case_reference}
-                        </Link>
+                        <div className="flex items-center gap-1.5">
+                          <Link
+                            href={`/cases/${c.id}`}
+                            className="text-blue-950 hover:underline"
+                          >
+                            {c.case_reference}
+                          </Link>
+                          {isDemoReference(c.case_reference) ? <DemoBadge /> : null}
+                        </div>
                       </TableCell>
                       <TableCell>{c.customer_reference}</TableCell>
                       <TableCell className="capitalize">{c.status.replace("_", " ")}</TableCell>
@@ -186,6 +217,7 @@ export default function DashboardPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead>Case</TableHead>
                     <TableHead>Outcome</TableHead>
                     <TableHead>Reason Code</TableHead>
                     <TableHead>Date</TableHead>
@@ -194,12 +226,20 @@ export default function DashboardPage() {
                 <TableBody>
                   {data.recent_decisions.map((d) => (
                     <TableRow key={d.id}>
+                      <TableCell className="font-medium">
+                        <Link
+                          href={`/cases/${d.case_id}`}
+                          className="text-blue-950 hover:underline"
+                        >
+                          {d.case_reference ?? d.case_id.slice(0, 8)}
+                        </Link>
+                      </TableCell>
                       <TableCell>
                         <DecisionBadge outcome={d.outcome} />
                       </TableCell>
                       <TableCell className="font-mono text-xs">{d.reason_code}</TableCell>
-                      <TableCell className="text-xs text-slate-500">
-                        {new Date(d.created_at).toLocaleDateString()}
+                      <TableCell className="text-xs text-slate-600">
+                        {formatDate(d.created_at)}
                       </TableCell>
                     </TableRow>
                   ))}
