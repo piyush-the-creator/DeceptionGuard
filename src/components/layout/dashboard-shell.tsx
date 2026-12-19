@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Activity,
   BookOpen,
+  ExternalLink,
   FileSearch,
   FlaskConical,
   FolderKanban,
@@ -54,11 +55,6 @@ interface MeResponse {
   };
 }
 
-/**
- * Resolves the single active sidebar href using longest-prefix matching
- * so nested routes (e.g. /cases/123) highlight their parent and two items
- * can never be highlighted simultaneously.
- */
 function getActiveHref(pathname: string, items: NavItem[]): string | null {
   let bestMatch: string | null = null;
   for (const item of items) {
@@ -83,7 +79,27 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const visibleNavItems = NAV_ITEMS.filter((item) => item.roles.includes(currentRole));
   const activeHref = getActiveHref(pathname, visibleNavItems);
 
+  // Close mobile drawer on Escape and lock background body scroll while open
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
+
   async function handleLogout() {
+    setMobileOpen(false);
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();
@@ -100,7 +116,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             onClick={() => setMobileOpen(false)}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-950",
+              "flex min-h-11 lg:min-h-0 items-center gap-3 rounded-md px-3 py-2.5 lg:py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-950",
               active
                 ? "bg-blue-950 text-white"
                 : "text-slate-700 hover:bg-slate-100 hover:text-slate-950",
@@ -115,7 +131,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-dvh bg-slate-50 text-slate-900">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
         <div className="flex h-14 items-center gap-2.5 border-b border-slate-200 px-5">
@@ -145,24 +161,49 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Drawer */}
       {mobileOpen ? (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile Navigation"
+        >
           <div
             className="fixed inset-0 bg-slate-900/40"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex w-64 flex-col bg-white shadow-xl">
-            <div className="flex h-14 items-center justify-between border-b border-slate-200 px-5">
-              <span className="font-bold text-blue-950">DeceptionGuard</span>
+          <aside className="relative z-10 flex max-h-dvh w-72 max-w-[85vw] flex-col overflow-y-auto overscroll-contain bg-white shadow-xl pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="flex min-h-14 shrink-0 items-center justify-between border-b border-slate-200 px-4">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-blue-950" aria-hidden="true" />
+                <span className="font-bold text-blue-950">DeceptionGuard</span>
+              </div>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-950"
               >
-                <X className="h-5 w-5 text-slate-600" />
+                <X className="h-5 w-5" />
               </button>
             </div>
             {navContent}
-            <div className="border-t border-slate-200 p-3">
+            <div className="border-t border-slate-200 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2 px-2 text-xs text-slate-600">
+                <span className="truncate font-medium" title={displayName}>
+                  {displayName}
+                </span>
+                <span className="shrink-0 rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-blue-950">
+                  {currentRole}
+                </span>
+              </div>
+              <Link
+                href="/portal"
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              >
+                <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Customer Portal</span>
+              </Link>
               <Button
                 variant="ghost"
                 className="w-full justify-start text-slate-700 hover:text-red-700"
@@ -178,21 +219,24 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Area */}
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2 lg:px-8">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:px-4 lg:px-8 pt-[env(safe-area-inset-top)]">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              className="rounded-md p-1.5 text-slate-700 hover:bg-slate-100 lg:hidden"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-950 lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="truncate text-sm font-medium text-slate-600">
+            <span className="truncate text-sm font-bold text-blue-950 lg:hidden">
+              DeceptionGuard
+            </span>
+            <span className="hidden truncate text-sm font-medium text-slate-600 lg:inline">
               Evidence-Driven Decision Console
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               href="/settings"
               className="hidden items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-700 hover:bg-slate-100 sm:inline-flex max-w-[220px]"
@@ -204,7 +248,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 {currentRole}
               </span>
             </Link>
-            <Link href="/portal">
+            <Link href="/portal" className="hidden sm:inline-flex">
               <Button variant="outline" size="sm">
                 Customer Portal
               </Button>
@@ -218,7 +262,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             ) : null}
           </div>
         </header>
-        <main className="flex-1 p-4 lg:p-8">{children}</main>
+        <main className="flex-1 min-w-0 p-4 lg:p-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          {children}
+        </main>
       </div>
     </div>
   );

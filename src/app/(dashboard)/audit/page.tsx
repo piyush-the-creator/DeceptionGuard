@@ -114,7 +114,7 @@ export default function AuditPage() {
                 setPage(0);
               }}
               aria-label="Filter by event type"
-              className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700"
+              className="min-h-11 md:min-h-0 md:h-9 rounded-md border border-slate-200 bg-white px-3 text-base md:text-sm text-slate-700"
             >
               <option value="">All Event Types</option>
               <option value="case_created">Case Created</option>
@@ -140,7 +140,7 @@ export default function AuditPage() {
                 setPage(0);
               }}
               aria-label="Filter by actor"
-              className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700"
+              className="min-h-11 md:min-h-0 md:h-9 rounded-md border border-slate-200 bg-white px-3 text-base md:text-sm text-slate-700"
             >
               <option value="">All Actors</option>
               <option value="system">System</option>

@@ -269,11 +269,11 @@ export default function SettingsPage() {
           <CardDescription>Read-only server-verified identity metadata.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
-          <div>
+          <div className="break-all">
             <span className="font-medium text-slate-600">User ID: </span>
             <span className="font-mono text-xs text-slate-700">{user.id}</span>
           </div>
-          <div>
+          <div className="break-all">
             <span className="font-medium text-slate-600">Email: </span>
             <span>{user.email}</span>
           </div>
@@ -328,7 +328,7 @@ export default function SettingsPage() {
                           handleRoleChange(member.id, e.target.value as UserRole)
                         }
                         aria-label={`Role for ${member.email}`}
-                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs font-medium text-slate-800"
+                        className="min-h-11 md:min-h-0 md:h-8 rounded-md border border-slate-200 bg-white px-2 text-base md:text-xs font-medium text-slate-800"
                       >
                         <option value="admin">admin</option>
                         <option value="analyst">analyst</option>

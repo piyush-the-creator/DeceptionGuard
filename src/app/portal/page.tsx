@@ -100,9 +100,9 @@ export default function CustomerPortalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-dvh flex-col bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 sm:px-6 py-4">
           <Link href="/" className="flex items-center gap-2.5">
             <ShieldCheck className="h-6 w-6 text-blue-950" aria-hidden="true" />
             <span className="text-lg font-bold tracking-tight text-blue-950">
@@ -119,7 +119,7 @@ export default function CustomerPortalPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-10 space-y-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 py-8 sm:py-10 space-y-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-950">
             Customer Request Portal
@@ -170,7 +170,7 @@ export default function CustomerPortalPage() {
                     id="portal_category"
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700"
+                    className="min-h-11 md:min-h-0 md:h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-base md:text-sm text-slate-700"
                   >
                     <option value="refund">Refund Request</option>
                     <option value="delivery">Delivery Issue</option>

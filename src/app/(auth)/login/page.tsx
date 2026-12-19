@@ -173,7 +173,7 @@ function LoginForm() {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-2 text-slate-600 hover:text-slate-900"
+                className="absolute inset-y-0 right-0 flex min-w-11 items-center justify-center text-slate-600 hover:text-slate-900"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -210,7 +210,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-dvh flex-col bg-slate-50">
       <div className="flex flex-1 items-center justify-center px-4 py-10">
         <Suspense fallback={<div className="text-sm text-slate-600">Loading sign-in...</div>}>
           <LoginForm />

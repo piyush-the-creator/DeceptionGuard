@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div className="flex min-h-dvh flex-col bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 sm:px-6 py-4">
           <Link href="/" className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-blue-950" aria-hidden="true" />
             <span className="font-bold text-blue-950">DeceptionGuard</span>
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10 space-y-6">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 sm:px-6 py-8 sm:py-10 space-y-6">
         <h1 className="text-3xl font-bold tracking-tight text-slate-950">Privacy Policy</h1>
         <Card>
           <CardHeader>

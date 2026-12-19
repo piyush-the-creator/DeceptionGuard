@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Loader2, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -56,6 +56,17 @@ export default function EvaluatePage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<EvaluateApiResponse | null>(null);
+  const resultRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (result && resultRef.current) {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      resultRef.current.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "start",
+      });
+    }
+  }, [result]);
 
   const effectiveCategory = selectedCategory || activeCategories[0] || "";
 
@@ -197,7 +208,7 @@ export default function EvaluatePage() {
                   disabled={loadingPolicies || activeCategories.length === 0}
                   value={effectiveCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm capitalize text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-950 disabled:opacity-50"
+                  className="min-h-11 md:min-h-0 md:h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-base md:text-sm capitalize text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-950 disabled:opacity-50"
                 >
                   {activeCategories.length === 0 ? (
                     <option value="">No active policy categories</option>
@@ -360,7 +371,7 @@ export default function EvaluatePage() {
       </Card>
 
       {result ? (
-        <div className="space-y-6">
+        <div ref={resultRef} className="space-y-6 scroll-mt-20">
           <Card>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">

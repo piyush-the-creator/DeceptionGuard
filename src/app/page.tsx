@@ -82,9 +82,9 @@ async function AuthAwareFooter() {
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div className="flex min-h-dvh flex-col bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="h-6 w-6 text-blue-950" aria-hidden="true" />
             <span className="text-lg font-bold tracking-tight text-blue-950">
@@ -97,12 +97,12 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-16">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 py-10 sm:py-16">
         <div className="max-w-3xl">
           <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">
             Evidence-Driven Decision Intelligence
           </p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight text-slate-950">
+          <h1 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
             Decisions Based on Evidence, Not Persuasion.
           </h1>
           <p className="mt-4 text-base text-slate-600">
