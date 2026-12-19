@@ -7,6 +7,7 @@ import { Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { OAuthButtons } from "@/components/auth/oauth-buttons";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -52,7 +53,8 @@ export default function SignupPage() {
           <CardTitle className="text-xl">Create DeceptionGuard Account</CardTitle>
           <CardDescription>New accounts start with read-only Viewer role</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          <OAuthButtons />
           <form onSubmit={handleSubmit} className="space-y-4">
             {error ? (
               <div

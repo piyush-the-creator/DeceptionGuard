@@ -7,6 +7,7 @@ import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { OAuthButtons } from "@/components/auth/oauth-buttons";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -55,7 +56,8 @@ export default function LoginPage() {
             Evidence-driven verification and decision intelligence
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          <OAuthButtons />
           <form onSubmit={handleSubmit} className="space-y-4">
             {error ? (
               <div
